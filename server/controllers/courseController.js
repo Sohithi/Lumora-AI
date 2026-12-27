@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const Course = require("../models/Course");
+const User = require("../models/User");
 
 // @desc Create a new course
 // @route POST /api/courses
@@ -56,11 +57,8 @@ const getCourses = async (req, res) => {
     let filter = {};
 
     if (req.user.role === "student") {
-      // Students can discover only published courses
       filter = { status: "published" };
     } else if (req.user.role === "instructor") {
-      // Instructors can see all published courses
-      // and their own draft courses
       filter = {
         $or: [
           { status: "published" },
@@ -146,7 +144,7 @@ const getCourseById = async (req, res) => {
   }
 };
 
-// @desc Update a course
+// @desc Update a course, including instructor assignment
 // @route PUT /api/courses/:id
 // @access Admin only
 const updateCourse = async (req, res) => {
@@ -182,12 +180,39 @@ const updateCourse = async (req, res) => {
       }
     });
 
+    // Allow only an existing instructor to be assigned
+    if (req.body.instructor !== undefined) {
+      if (!mongoose.isValidObjectId(req.body.instructor)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid instructor ID."
+        });
+      }
+
+      const instructor = await User.findOne({
+        _id: req.body.instructor,
+        role: "instructor"
+      });
+
+      if (!instructor) {
+        return res.status(400).json({
+          success: false,
+          message: "Selected instructor does not exist."
+        });
+      }
+
+      course.instructor = instructor._id;
+    }
+
     await course.save();
+
+    const updatedCourse = await Course.findById(course._id)
+      .populate("instructor", "name email");
 
     return res.status(200).json({
       success: true,
       message: "Course updated successfully.",
-      course
+      course: updatedCourse
     });
   } catch (error) {
     console.error("Update course error:", error.message);
