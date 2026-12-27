@@ -1,7 +1,16 @@
-
 # Lumora AI – Student Learning and Performance Analytics Platform
 
-Lumora AI is a full-stack learning and performance analytics platform that helps students learn, attempt assessments, track their progress, and identify topics that need improvement. It provides separate dashboards and role-based functionality for administrators, instructors, and students.
+Lumora AI is a full-stack learning and performance analytics platform designed to help students learn, attempt assessments, track their academic progress, and identify topics that need improvement.
+
+The platform provides separate dashboards and role-based functionality for Administrators, Instructors, and Students. It combines course management, AI-assisted question generation, timed assessments, automatic grading, and performance analytics in one application.
+
+## Live Deployment
+
+- **Frontend:** https://lumora-ai-puce-six.vercel.app
+- **Backend:** https://lumora-ai-0el0.onrender.com
+- **GitHub Repository:** https://github.com/Sohithi/Lumora-AI
+
+The frontend is deployed on Vercel, and the backend is hosted on Render.
 
 ## Technology Stack
 
@@ -9,71 +18,79 @@ Lumora AI is a full-stack learning and performance analytics platform that helps
 - **Backend:** Node.js, Express.js
 - **Database:** MongoDB, Mongoose
 - **AI Integration:** Google Gemini API
-- **Authentication:** JWT
+- **Authentication:** JSON Web Tokens (JWT)
 - **Icons:** Lucide React
 
 ## Core Features
 
-### Authentication and Role-Based Access
+### 1. Authentication and Role-Based Access
+
 - Separate access for Admin, Instructor, and Student.
 - JWT-based authentication.
-- Role-based authorization.
+- Role-based authorization and protected routes.
 - Public registration does not allow users to register as Admin.
+- Secure access to role-specific dashboards and features.
 
-### Admin
+### 2. Admin Dashboard
+
 - Manage students and instructors.
 - Search students and instructors.
 - Activate or deactivate user accounts.
 - Create, edit, publish, unpublish, and archive courses.
 - Review and approve AI-generated questions.
+- Manage platform users and course information.
 
-### Instructor
-- Manage courses and learning materials.
+### 3. Instructor Dashboard
+
+- Manage assigned courses and learning materials.
 - Create and manage assessments.
-- Generate questions using Google Gemini AI.
-- Review and approve questions before assessment use.
+- Configure assessment duration, passing marks, and maximum attempts.
+- Generate assessment questions using Google Gemini AI.
+- Review and approve AI-generated questions before assessment use.
 - View assessment analytics and individual student performance.
 
-### Student
+### 4. Student Dashboard
+
 - Browse and enroll in available courses.
 - Access learning materials for enrolled courses.
 - Attempt timed assessments.
 - Resume an in-progress assessment after refreshing the page.
-- View assessment results when released by the instructor.
+- View assessment results after instructor release.
 - Track learning progress and topic-wise performance.
-- Receive recommendations for topics with performance below 50%.
+- Receive recommendations for topics where performance is below 50%.
 
-### Assessment and Analytics
-- Configurable MCQ assessments.
-- Server-side assessment timer and automatic grading.
+### 5. Assessment and Analytics
+
+- Configurable multiple-choice question (MCQ) assessments.
+- Server-side assessment timer.
+- Automatic assessment grading.
 - Duplicate submission prevention.
 - Enrollment validation before assessment attempts.
 - Instructor-controlled result release.
-- Student performance analytics and weak-topic recommendations.
+- Student performance analytics.
+- Weak-topic identification and recommendations.
 
 ## Technology Architecture
 
 ```text
-React Frontend
-      |
-      | REST API
-      |
-Node.js + Express Backend
-      |
-      | Mongoose
-      |
-MongoDB Database
-
-Backend
-   |
-   | Google Gemini API
-   |
-AI Question Generation
+                 React Frontend
+                       |
+                       | REST API
+                       |
+              Node.js + Express
+                       |
+              -----------------
+              |               |
+          MongoDB         Gemini API
+              |               |
+       Application Data   AI Question
+                          Generation
 ```
 
 ## Local Setup
 
 ### Prerequisites
+
 - Node.js and npm
 - MongoDB database
 - Google Gemini API key
@@ -92,7 +109,9 @@ cd server
 npm install
 ```
 
-Copy `.env.example` to `.env` and configure the environment variables.
+Copy `.env.example` to `.env` and configure the required environment variables.
+
+Example backend `.env` configuration:
 
 ```env
 MONGO_URI=your_mongodb_connection_string
@@ -117,6 +136,12 @@ cd client
 npm install
 ```
 
+Configure the frontend API URL in the frontend environment file if required:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
 Start the frontend:
 
 ```bash
@@ -138,10 +163,11 @@ http://localhost:5173
 | GEMINI_API_KEY | Google Gemini API key |
 | CLIENT_URL | Frontend application URL |
 | PORT | Backend server port |
+| VITE_API_URL | Backend API URL used by the frontend |
 
 **Security:** Never commit `.env` files, API keys, database credentials, or JWT secrets to the public repository.
 
-## User Roles
+## User Roles and Responsibilities
 
 | Role | Responsibilities |
 |---|---|
@@ -166,23 +192,38 @@ http://localhost:5173
 - [x] Admin student and instructor search.
 - [x] Instructor assessment-level performance reporting.
 - [ ] Course discovery search and filtering.
-- [ ] Production deployment and live URL verification.
-- [ ] Demo credentials and demonstration video.
+- [x] Frontend deployment on Vercel.
+- [x] Backend deployment on Render.
+- [ ] Complete production verification of all student learning material flows.
+- [ ] Final demo credentials verification.
+- [ ] Demonstration video recording and submission.
 
 ## AI Usage Declaration
 
-Google Gemini API is used to assist instructors in generating assessment questions. AI-generated questions are reviewed and approved by instructors before being made available to students.
+Google Gemini API is integrated into Lumora AI to assist instructors in generating assessment questions.
 
-AI-generated content is intended to assist instructors and does not replace their review or judgment.
+AI-generated questions are reviewed and approved by instructors before being made available to students.
+
+AI-generated content is intended to assist instructors and does not replace instructor review, judgment, or responsibility.
 
 ## Known Limitations
 
 - Course discovery search and filtering are not currently implemented.
 - Instructor analytics currently provide assessment-level performance reporting; downloadable reports are not implemented.
 - AI question generation requires a valid Gemini API key configured on the backend.
+- Student-side learning material retrieval is currently experiencing an issue in the production environment and requires further verification.
 - Learning analytics become more meaningful as students complete additional learning activities and assessments.
-- Production deployment and live environment testing are pending.
+- Production features should be verified using the deployed environment before evaluation.
+
+## Future Enhancements
+
+- Implement course discovery search and filtering.
+- Improve student-side learning material retrieval and accessibility.
+- Add downloadable instructor performance reports.
+- Expand learning analytics and personalized recommendations.
+- Improve platform reporting and visualization features.
 
 ## Repository
 
-[GitHub – Lumora AI](https://github.com/Sohithi/Lumora-AI)
+**GitHub:** https://github.com/Sohithi/Lumora-AI
+
