@@ -32,11 +32,20 @@ function InstructorMaterials() {
   const [topicsLoading, setTopicsLoading] = useState(false);
   const [materialsLoading, setMaterialsLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [topicSaving, setTopicSaving] = useState(false);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [showTopicForm, setShowTopicForm] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
+
+  const [topicForm, setTopicForm] = useState({
+    title: "",
+    description: "",
+    estimatedDuration: 30,
+    learningObjectives: ""
+  });
 
   const [form, setForm] = useState({
     title: "",
@@ -167,6 +176,96 @@ function InstructorMaterials() {
     });
 
     setSelectedFile(null);
+  };
+
+  const resetTopicForm = () => {
+    setTopicForm({
+      title: "",
+      description: "",
+      estimatedDuration: 30,
+      learningObjectives: ""
+    });
+  };
+
+  const handleCreateTopic = async (e) => {
+    e.preventDefault();
+
+    if (!selectedCourse) {
+      setError("Please select a course first.");
+      return;
+    }
+
+    if (topicForm.title.trim().length < 3) {
+      setError("Topic title must contain at least 3 characters.");
+      return;
+    }
+
+    if (!topicForm.description.trim()) {
+      setError("Please enter a topic description.");
+      return;
+    }
+
+    try {
+      setTopicSaving(true);
+      setError("");
+      setSuccess("");
+
+      const nextOrder =
+        topics.length > 0
+          ? Math.max(...topics.map((topic) => Number(topic.order) || 0)) + 1
+          : 1;
+
+      const payload = {
+        courseId: selectedCourse,
+        title: topicForm.title.trim(),
+        description: topicForm.description.trim(),
+        order: nextOrder,
+        estimatedDuration: Number(topicForm.estimatedDuration) || 30,
+        learningObjectives: topicForm.learningObjectives
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      };
+
+      const response = await API.post("/topics", payload);
+
+      const createdTopic = response.data.topic;
+
+      // Refresh the topic list after successful creation.
+      const topicsResponse = await API.get(
+        `/topics/course/${selectedCourse}`
+      );
+
+      const updatedTopics = topicsResponse.data.topics || [];
+      setTopics(updatedTopics);
+
+      const newTopic =
+        createdTopic?._id
+          ? updatedTopics.find((topic) => topic._id === createdTopic._id)
+          : updatedTopics.find(
+              (topic) =>
+                topic.title === payload.title &&
+                Number(topic.order) === nextOrder
+            );
+
+      if (newTopic) {
+        setSelectedTopic(newTopic._id);
+      }
+
+      setShowTopicForm(false);
+      resetTopicForm();
+      setShowForm(false);
+
+      setSuccess(
+        response.data.message || "Topic created successfully!"
+      );
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Unable to create topic."
+      );
+    } finally {
+      setTopicSaving(false);
+    }
   };
 
   const handleFileChange = (e) => {
@@ -317,11 +416,9 @@ function InstructorMaterials() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#080914] text-slate-100">
-      {/* Ambient background */}
       <div className="pointer-events-none fixed -left-40 top-0 h-96 w-96 rounded-full bg-violet-600/[0.09] blur-[120px]" />
       <div className="pointer-events-none fixed -right-40 top-40 h-96 w-96 rounded-full bg-cyan-500/[0.06] blur-[120px]" />
 
-      {/* Header */}
       <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] bg-[#080914]/85 px-6 py-5 shadow-lg shadow-black/10 backdrop-blur-2xl md:px-8">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 shadow-[0_0_22px_rgba(139,92,246,0.12)]">
@@ -342,7 +439,6 @@ function InstructorMaterials() {
       </header>
 
       <main className="relative mx-auto max-w-6xl px-5 py-10 md:px-8">
-        {/* Page heading */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-bold tracking-[0.2em] text-violet-400">
@@ -358,22 +454,42 @@ function InstructorMaterials() {
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              resetForm();
-              setShowForm((current) => !current);
-              setError("");
-              setSuccess("");
-            }}
-            disabled={!selectedTopic}
-            className={primaryButton}
-          >
-            <Plus size={19} />
-            Add Material
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setShowTopicForm((current) => !current);
+                setShowForm(false);
+                setError("");
+                setSuccess("");
+              }}
+              disabled={!selectedCourse}
+              className={secondaryButton}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Plus size={18} />
+                Add Topic
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                resetForm();
+                setShowForm((current) => !current);
+                setShowTopicForm(false);
+                setError("");
+                setSuccess("");
+              }}
+              disabled={!selectedTopic}
+              className={primaryButton}
+            >
+              <Plus size={19} />
+              Add Material
+            </button>
+          </div>
         </div>
 
-        {/* Error message */}
         {error && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-500/[0.08] p-4 text-sm text-rose-300">
             <AlertCircle size={19} className="shrink-0" />
@@ -381,7 +497,6 @@ function InstructorMaterials() {
           </div>
         )}
 
-        {/* Success message */}
         {success && (
           <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.08] p-4 text-sm text-emerald-300">
             <CheckCircle2 size={19} />
@@ -389,7 +504,6 @@ function InstructorMaterials() {
           </div>
         )}
 
-        {/* Course and topic selection */}
         <section className={`${cardStyle} mb-8 grid gap-5 p-6 md:grid-cols-2`}>
           <div>
             <label className={labelStyle}>Select Course</label>
@@ -401,6 +515,7 @@ function InstructorMaterials() {
                 setSelectedTopic("");
                 setMaterials([]);
                 setShowForm(false);
+                setShowTopicForm(false);
               }}
               className={inputStyle}
             >
@@ -435,7 +550,6 @@ function InstructorMaterials() {
           </div>
         </section>
 
-        {/* Loading and empty states */}
         {loading || topicsLoading ? (
           <div className={`${cardStyle} flex items-center justify-center p-12`}>
             <Loader2 className="animate-spin text-violet-400" />
@@ -462,10 +576,152 @@ function InstructorMaterials() {
             <p className="mt-2 text-slate-400">
               Create a topic for {selectedCourseName} before adding materials.
             </p>
+            <button
+              type="button"
+              onClick={() => {
+                setShowTopicForm(true);
+                setShowForm(false);
+                setError("");
+              }}
+              className={`${primaryButton} mx-auto mt-5`}
+            >
+              <Plus size={18} />
+              Create First Topic
+            </button>
           </div>
         ) : null}
 
-        {/* Add material form */}
+        {showTopicForm && selectedCourse && (
+          <form
+            onSubmit={handleCreateTopic}
+            className={`${cardStyle} mb-8 space-y-5 border-violet-400/25 p-6`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xl font-bold text-white">
+                  Create New Topic
+                </h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  Course: {selectedCourseName}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTopicForm(false);
+                  resetTopicForm();
+                }}
+                className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+                title="Close form"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div>
+              <label className={labelStyle}>Topic Title *</label>
+              <input
+                value={topicForm.title}
+                onChange={(e) =>
+                  setTopicForm((current) => ({
+                    ...current,
+                    title: e.target.value
+                  }))
+                }
+                required
+                minLength={3}
+                maxLength={150}
+                placeholder="Example: Introduction to JavaScript"
+                className={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>Topic Description *</label>
+              <textarea
+                value={topicForm.description}
+                onChange={(e) =>
+                  setTopicForm((current) => ({
+                    ...current,
+                    description: e.target.value
+                  }))
+                }
+                required
+                maxLength={2000}
+                rows={3}
+                placeholder="Describe what students will learn in this topic..."
+                className={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>
+                Estimated Duration (minutes)
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={topicForm.estimatedDuration}
+                onChange={(e) =>
+                  setTopicForm((current) => ({
+                    ...current,
+                    estimatedDuration: e.target.value
+                  }))
+                }
+                className={inputStyle}
+              />
+            </div>
+
+            <div>
+              <label className={labelStyle}>
+                Learning Objectives (optional)
+              </label>
+              <textarea
+                value={topicForm.learningObjectives}
+                onChange={(e) =>
+                  setTopicForm((current) => ({
+                    ...current,
+                    learningObjectives: e.target.value
+                  }))
+                }
+                rows={4}
+                placeholder={"Understand the basics\nWrite simple programs\nPractice coding examples"}
+                className={inputStyle}
+              />
+              <p className="mt-2 text-xs text-slate-500">
+                Enter each learning objective on a separate line.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-3 border-t border-white/[0.07] pt-5">
+              <button
+                type="submit"
+                disabled={topicSaving}
+                className={primaryButton}
+              >
+                {topicSaving ? (
+                  <Loader2 className="animate-spin" size={18} />
+                ) : (
+                  <Plus size={18} />
+                )}
+                {topicSaving ? "Creating Topic..." : "Create Topic"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTopicForm(false);
+                  resetTopicForm();
+                }}
+                className={secondaryButton}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
         {showForm && selectedTopic && (
           <form
             onSubmit={handleCreateMaterial}
@@ -595,6 +851,20 @@ function InstructorMaterials() {
                     </button>
                   </div>
                 )}
+
+                <div className="mt-4">
+                  <label className={labelStyle}>
+                    Or provide a PDF URL
+                  </label>
+                  <input
+                    type="url"
+                    name="resourceUrl"
+                    value={form.resourceUrl}
+                    onChange={handleFormChange}
+                    placeholder="https://example.com/document.pdf"
+                    className={inputStyle}
+                  />
+                </div>
               </div>
             ) : (
               <div>
@@ -641,7 +911,6 @@ function InstructorMaterials() {
           </form>
         )}
 
-        {/* Study resources */}
         {selectedTopic && (
           <section className={`${cardStyle} overflow-hidden`}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-6">
@@ -655,6 +924,7 @@ function InstructorMaterials() {
               </div>
 
               <button
+                type="button"
                 onClick={loadMaterials}
                 disabled={materialsLoading}
                 className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200"
@@ -739,6 +1009,7 @@ function InstructorMaterials() {
                         )}
 
                         <button
+                          type="button"
                           onClick={() => handleDeleteMaterial(material._id)}
                           className="rounded-lg border border-rose-400/20 bg-rose-500/[0.06] p-2 text-rose-300 transition hover:bg-rose-500/15"
                           title="Delete material"
