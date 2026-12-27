@@ -301,41 +301,59 @@ function InstructorMaterials() {
   };
 
   const cardStyle =
-    "rounded-2xl border border-[#e9e3f5] bg-white shadow-[0_5px_20px_rgba(48,35,91,0.05)]";
+    "rounded-2xl border border-violet-400/15 bg-[#111222]/90 shadow-[0_8px_30px_rgba(0,0,0,0.22)] backdrop-blur-xl";
 
   const inputStyle =
-    "w-full rounded-xl border border-[#e3dcef] bg-[#fcfbff] px-4 py-3 text-[#292342] outline-none focus:border-[#7656d6] focus:ring-2 focus:ring-[#7656d6]/15";
+    "w-full rounded-xl border border-white/10 bg-[#101120] px-4 py-3 text-slate-100 outline-none placeholder:text-slate-500 focus:border-violet-400/50 focus:ring-2 focus:ring-violet-500/15 disabled:cursor-not-allowed disabled:opacity-50";
+
+  const labelStyle =
+    "mb-2 block text-sm font-semibold text-slate-300";
+
+  const primaryButton =
+    "flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 px-5 py-3 font-semibold text-white shadow-[0_5px_20px_rgba(124,58,237,0.2)] transition hover:-translate-y-0.5 hover:from-violet-500 hover:to-purple-500 disabled:cursor-not-allowed disabled:opacity-50";
+
+  const secondaryButton =
+    "rounded-xl border border-white/10 bg-white/[0.05] px-5 py-3 font-medium text-slate-300 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-white";
 
   return (
-    <div className="min-h-screen bg-[#f7f6fc] text-[#292342]">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-[#e9e3f5] bg-white/95 px-6 py-5 shadow-sm backdrop-blur md:px-8">
+    <div className="relative min-h-screen overflow-hidden bg-[#080914] text-slate-100">
+      {/* Ambient background */}
+      <div className="pointer-events-none fixed -left-40 top-0 h-96 w-96 rounded-full bg-violet-600/[0.09] blur-[120px]" />
+      <div className="pointer-events-none fixed -right-40 top-40 h-96 w-96 rounded-full bg-cyan-500/[0.06] blur-[120px]" />
+
+      {/* Header */}
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] bg-[#080914]/85 px-6 py-5 shadow-lg shadow-black/10 backdrop-blur-2xl md:px-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#eee9ff]">
-            <BookOpen className="text-[#7656d6]" size={25} />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/10 shadow-[0_0_22px_rgba(139,92,246,0.12)]">
+            <BookOpen className="text-violet-300" size={25} />
           </div>
-          <h1 className="text-2xl font-bold">
-            Lumora <span className="text-[#7656d6]">AI</span>
+
+          <h1 className="text-2xl font-bold tracking-tight text-white">
+            Lumora <span className="text-violet-400">AI</span>
           </h1>
         </div>
 
         <button
           onClick={() => navigate("/dashboard")}
-          className="rounded-xl border border-[#e9e3f5] px-4 py-2.5 text-sm font-medium text-[#77738c] hover:bg-[#f5f2fc]"
+          className={secondaryButton}
         >
           Back to Dashboard
         </button>
       </header>
 
-      <main className="mx-auto max-w-6xl px-5 py-10 md:px-8">
+      <main className="relative mx-auto max-w-6xl px-5 py-10 md:px-8">
+        {/* Page heading */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-bold tracking-widest text-[#7656d6]">
+            <p className="text-sm font-bold tracking-[0.2em] text-violet-400">
               INSTRUCTOR WORKSPACE
             </p>
-            <h2 className="mt-2 text-3xl font-bold text-[#292342]">
+
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white">
               Learning Materials
             </h2>
-            <p className="mt-2 text-[#77738c]">
+
+            <p className="mt-2 text-slate-400">
               Add and organize study materials for your students.
             </p>
           </div>
@@ -348,32 +366,33 @@ function InstructorMaterials() {
               setSuccess("");
             }}
             disabled={!selectedTopic}
-            className="flex items-center gap-2 rounded-xl bg-[#7656d6] px-5 py-3 font-semibold text-white hover:bg-[#6040bd] disabled:cursor-not-allowed disabled:opacity-50"
+            className={primaryButton}
           >
             <Plus size={19} />
             Add Material
           </button>
         </div>
 
+        {/* Error message */}
         {error && (
-          <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#f4cbd2] bg-[#fff0f2] p-4 text-sm text-[#c43e56]">
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-500/[0.08] p-4 text-sm text-rose-300">
             <AlertCircle size={19} className="shrink-0" />
             {error}
           </div>
         )}
 
+        {/* Success message */}
         {success && (
-          <div className="mb-6 flex items-center gap-3 rounded-xl border border-[#c8ead8] bg-[#eaf8f0] p-4 text-sm text-[#16845b]">
+          <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.08] p-4 text-sm text-emerald-300">
             <CheckCircle2 size={19} />
             {success}
           </div>
         )}
 
+        {/* Course and topic selection */}
         <section className={`${cardStyle} mb-8 grid gap-5 p-6 md:grid-cols-2`}>
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#55506d]">
-              Select Course
-            </label>
+            <label className={labelStyle}>Select Course</label>
 
             <select
               value={selectedCourse}
@@ -395,9 +414,7 @@ function InstructorMaterials() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-[#55506d]">
-              Select Topic
-            </label>
+            <label className={labelStyle}>Select Topic</label>
 
             <select
               value={selectedTopic}
@@ -406,7 +423,7 @@ function InstructorMaterials() {
                 setShowForm(false);
               }}
               disabled={!selectedCourse || topicsLoading}
-              className={`${inputStyle} disabled:opacity-50`}
+              className={inputStyle}
             >
               <option value="">Choose a topic</option>
               {topics.map((topic) => (
@@ -418,49 +435,54 @@ function InstructorMaterials() {
           </div>
         </section>
 
+        {/* Loading and empty states */}
         {loading || topicsLoading ? (
           <div className={`${cardStyle} flex items-center justify-center p-12`}>
-            <Loader2 className="animate-spin text-[#7656d6]" />
-            <span className="ml-3 text-[#77738c]">
+            <Loader2 className="animate-spin text-violet-400" />
+            <span className="ml-3 text-slate-400">
               Loading learning materials...
             </span>
           </div>
         ) : courses.length === 0 ? (
           <div className={`${cardStyle} p-10 text-center`}>
-            <BookOpen className="mx-auto text-[#7656d6]" size={40} />
-            <h3 className="mt-4 text-xl font-bold">No Courses Available</h3>
-            <p className="mt-2 text-[#77738c]">
+            <BookOpen className="mx-auto text-violet-300" size={40} />
+            <h3 className="mt-4 text-xl font-bold text-white">
+              No Courses Available
+            </h3>
+            <p className="mt-2 text-slate-400">
               Ask the administrator to assign a course to your account.
             </p>
           </div>
         ) : selectedCourse && topics.length === 0 ? (
           <div className={`${cardStyle} p-10 text-center`}>
-            <BookOpen className="mx-auto text-[#b7791f]" size={38} />
-            <h3 className="mt-4 text-xl font-bold">No Topics Found</h3>
-            <p className="mt-2 text-[#77738c]">
+            <BookOpen className="mx-auto text-amber-300" size={38} />
+            <h3 className="mt-4 text-xl font-bold text-white">
+              No Topics Found
+            </h3>
+            <p className="mt-2 text-slate-400">
               Create a topic for {selectedCourseName} before adding materials.
             </p>
           </div>
         ) : null}
 
+        {/* Add material form */}
         {showForm && selectedTopic && (
           <form
             onSubmit={handleCreateMaterial}
-            className={`${cardStyle} mb-8 space-y-5 border-[#dcd1f5] p-6`}
+            className={`${cardStyle} mb-8 space-y-5 border-violet-400/25 p-6`}
           >
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xl font-bold text-[#292342]">
+              <h3 className="text-xl font-bold text-white">
                 Add Learning Material
               </h3>
-              <span className="rounded-full bg-[#eee9ff] px-3 py-1 text-xs font-semibold text-[#7656d6]">
+
+              <span className="rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300">
                 {selectedTopicName}
               </span>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                Material Title *
-              </label>
+              <label className={labelStyle}>Material Title *</label>
               <input
                 name="title"
                 value={form.title}
@@ -474,9 +496,7 @@ function InstructorMaterials() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                Description
-              </label>
+              <label className={labelStyle}>Description</label>
               <textarea
                 name="description"
                 value={form.description}
@@ -489,9 +509,7 @@ function InstructorMaterials() {
 
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                  Material Type *
-                </label>
+                <label className={labelStyle}>Material Type *</label>
                 <select
                   name="type"
                   value={form.type}
@@ -509,9 +527,7 @@ function InstructorMaterials() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                  Display Order *
-                </label>
+                <label className={labelStyle}>Display Order *</label>
                 <input
                   type="number"
                   name="order"
@@ -526,9 +542,7 @@ function InstructorMaterials() {
 
             {form.type === "text" ? (
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                  Learning Content *
-                </label>
+                <label className={labelStyle}>Learning Content *</label>
                 <textarea
                   name="content"
                   value={form.content}
@@ -541,18 +555,18 @@ function InstructorMaterials() {
               </div>
             ) : form.type === "pdf" ? (
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#55506d]">
-                  Upload PDF File *
-                </label>
+                <label className={labelStyle}>Upload PDF File *</label>
 
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#d6cbed] bg-[#fcfbff] p-8 transition hover:border-[#7656d6] hover:bg-[#f7f3ff]">
-                  <Upload size={30} className="mb-3 text-[#7656d6]" />
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-violet-400/25 bg-[#17182b]/70 p-8 transition hover:border-violet-400/60 hover:bg-violet-500/[0.06]">
+                  <div className="mb-3 rounded-2xl bg-violet-500/10 p-4">
+                    <Upload size={30} className="text-violet-300" />
+                  </div>
 
-                  <span className="font-medium text-[#292342]">
+                  <span className="font-medium text-slate-100">
                     {selectedFile ? selectedFile.name : "Choose a PDF file"}
                   </span>
 
-                  <span className="mt-2 text-xs text-[#9690a8]">
+                  <span className="mt-2 text-xs text-slate-500">
                     PDF only · Maximum size 10 MB
                   </span>
 
@@ -565,8 +579,8 @@ function InstructorMaterials() {
                 </label>
 
                 {selectedFile && (
-                  <div className="mt-3 flex items-center justify-between rounded-lg bg-[#eaf8f0] p-3 text-sm">
-                    <span className="text-[#16845b]">
+                  <div className="mt-3 flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-500/[0.08] p-3 text-sm">
+                    <span className="text-emerald-300">
                       {selectedFile.name} ·{" "}
                       {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                     </span>
@@ -574,7 +588,7 @@ function InstructorMaterials() {
                     <button
                       type="button"
                       onClick={() => setSelectedFile(null)}
-                      className="text-[#d94b62]"
+                      className="text-rose-400 transition hover:text-rose-300"
                       title="Remove selected file"
                     >
                       <X size={18} />
@@ -584,7 +598,7 @@ function InstructorMaterials() {
               </div>
             ) : (
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#55506d]">
+                <label className={labelStyle}>
                   {form.type === "video" ? "Video URL *" : "Resource URL *"}
                 </label>
                 <input
@@ -599,11 +613,11 @@ function InstructorMaterials() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 border-t border-white/[0.07] pt-5">
               <button
                 type="submit"
                 disabled={saving}
-                className="flex items-center gap-2 rounded-xl bg-[#7656d6] px-5 py-3 font-semibold text-white hover:bg-[#6040bd] disabled:opacity-50"
+                className={primaryButton}
               >
                 {saving ? (
                   <Loader2 className="animate-spin" size={18} />
@@ -619,7 +633,7 @@ function InstructorMaterials() {
                   setShowForm(false);
                   resetForm();
                 }}
-                className="rounded-xl border border-[#e9e3f5] px-5 py-3 text-[#77738c] hover:bg-[#f5f2fc]"
+                className={secondaryButton}
               >
                 Cancel
               </button>
@@ -627,14 +641,15 @@ function InstructorMaterials() {
           </form>
         )}
 
+        {/* Study resources */}
         {selectedTopic && (
           <section className={`${cardStyle} overflow-hidden`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eeeaf5] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-6">
               <div>
-                <h3 className="text-xl font-bold text-[#292342]">
+                <h3 className="text-xl font-bold text-white">
                   Study Resources
                 </h3>
-                <p className="mt-1 text-sm text-[#77738c]">
+                <p className="mt-1 text-sm text-slate-400">
                   {selectedCourseName} / {selectedTopicName}
                 </p>
               </div>
@@ -642,7 +657,7 @@ function InstructorMaterials() {
               <button
                 onClick={loadMaterials}
                 disabled={materialsLoading}
-                className="flex items-center gap-2 rounded-xl border border-[#e9e3f5] px-3 py-2 text-sm font-medium text-[#77738c] hover:bg-[#f5f2fc]"
+                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-violet-400/30 hover:bg-violet-500/10 hover:text-violet-200"
               >
                 <RefreshCw
                   size={15}
@@ -654,23 +669,27 @@ function InstructorMaterials() {
 
             {materialsLoading ? (
               <div className="flex items-center justify-center p-12">
-                <Loader2 className="animate-spin text-[#7656d6]" />
-                <span className="ml-3 text-[#77738c]">
+                <Loader2 className="animate-spin text-violet-400" />
+                <span className="ml-3 text-slate-400">
                   Loading resources...
                 </span>
               </div>
             ) : materials.length === 0 ? (
               <div className="p-12 text-center">
-                <BookOpen className="mx-auto text-[#9690a8]" size={36} />
-                <h4 className="mt-4 font-semibold text-[#292342]">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/10">
+                  <BookOpen className="text-violet-300" size={30} />
+                </div>
+
+                <h4 className="mt-4 font-semibold text-white">
                   No Learning Materials Yet
                 </h4>
-                <p className="mt-2 text-sm text-[#77738c]">
+
+                <p className="mt-2 text-sm text-slate-400">
                   Add your first study resource for this topic.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-[#eeeaf5]">
+              <div className="divide-y divide-white/[0.06]">
                 {materials.map((material) => {
                   const Icon = getMaterialIcon(material.type);
                   const resourceUrl = getResourceUrl(material);
@@ -678,28 +697,28 @@ function InstructorMaterials() {
                   return (
                     <div
                       key={material._id}
-                      className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-[#faf8ff]"
+                      className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-white/[0.025]"
                     >
                       <div className="flex min-w-0 items-start gap-4">
-                        <div className="rounded-xl bg-[#eee9ff] p-3">
-                          <Icon className="text-[#7656d6]" size={23} />
+                        <div className="rounded-xl border border-violet-400/15 bg-violet-500/10 p-3">
+                          <Icon className="text-violet-300" size={23} />
                         </div>
 
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-[#292342]">
+                          <h4 className="font-semibold text-slate-100">
                             {material.title}
                           </h4>
 
-                          <p className="mt-1 text-sm text-[#77738c]">
+                          <p className="mt-1 text-sm text-slate-400">
                             {material.description || "No description"}
                           </p>
 
-                          <p className="mt-2 text-xs uppercase text-[#9690a8]">
+                          <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">
                             {material.type} · Order {material.order}
                           </p>
 
                           {material.fileName && (
-                            <p className="mt-1 text-xs text-[#7656d6]">
+                            <p className="mt-1 text-xs text-violet-300">
                               {material.fileName}
                             </p>
                           )}
@@ -712,7 +731,7 @@ function InstructorMaterials() {
                             href={resourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-lg border border-[#e9e3f5] p-2 text-[#7656d6] hover:bg-[#eee9ff]"
+                            className="rounded-lg border border-cyan-400/20 bg-cyan-500/[0.06] p-2 text-cyan-300 transition hover:bg-cyan-500/15"
                             title="Open resource"
                           >
                             <ExternalLink size={17} />
@@ -721,7 +740,7 @@ function InstructorMaterials() {
 
                         <button
                           onClick={() => handleDeleteMaterial(material._id)}
-                          className="rounded-lg border border-[#f4cbd2] p-2 text-[#d94b62] hover:bg-[#fff0f2]"
+                          className="rounded-lg border border-rose-400/20 bg-rose-500/[0.06] p-2 text-rose-300 transition hover:bg-rose-500/15"
                           title="Delete material"
                         >
                           <Trash2 size={17} />
